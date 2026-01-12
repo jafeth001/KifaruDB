@@ -1,0 +1,97 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>KifaruDB Demo UI</title>
+  <style>
+    body{
+      font-family: Arial, Helvetica, sans-serif;
+      max-width: 980px;
+      margin: 20px auto;
+      color: #222;
+      line-height: 1.45;
+      padding: 0 16px;
+      background: #fbfbfc;
+    }
+    h1{font-size:1.6rem;color:#0b5ed7;margin-bottom:6px}
+    #list pre{background:#fff;border:1px solid #eee;padding:12px;border-radius:6px;box-shadow:0 1px 2px rgba(0,0,0,0.03);overflow:auto}
+    form{margin-bottom:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+    input{padding:8px 10px;border:1px solid #dcdcdc;border-radius:6px;min-width:80px}
+    button{background:#0b5ed7;color:#fff;border:none;padding:8px 12px;border-radius:6px;cursor:pointer}
+    button:hover{background:#094fb0}
+    label{font-size:0.9rem;color:#333}
+    .small{font-size:0.9rem;color:#666}
+    table{width:100%;border-collapse:collapse;margin-top:8px}
+    th,td{border:1px solid #eee;padding:8px;text-align:left}
+    @media (max-width:600px){ form{flex-direction:column;align-items:flex-start} input{width:100%} }
+  </style>
+</head>
+<body>
+  <h1>KifaruDB Demo</h1>
+  <div id="list"><em>loading…</em></div>
+
+  <h2>Create user</h2>
+  <form id="createForm">
+    ID: <input name="id" required> 
+    Name: <input name="name"> 
+    Email: <input name="email"> 
+    <button>Create</button>
+  </form>
+
+  <h2>Update user</h2>
+  <form id="updateForm">
+    ID: <input name="id" required> 
+    Name: <input name="name"> 
+    Email: <input name="email"> 
+    <button>Update</button>
+  </form>
+
+  <h2>Delete user</h2>
+  <form id="deleteForm">
+    ID: <input name="id" required> 
+    <button>Delete</button>
+  </form>
+
+  <script>
+    async function load(){
+      try{
+        let res = await fetch('/users');
+        let json = await res.json();
+        document.getElementById('list').innerHTML = '<pre>'+JSON.stringify(json, null, 2)+'</pre>';
+      }catch(e){ document.getElementById('list').innerText = 'Error loading users'; }
+    }
+
+    document.getElementById('createForm').addEventListener('submit', async (e)=>{
+      e.preventDefault();
+      let f = new FormData(e.target);
+      let body = new URLSearchParams(f);
+      await fetch('/users', { method: 'POST', body });
+      e.target.reset();
+      load();
+    });
+
+    document.getElementById('updateForm').addEventListener('submit', async (e)=>{
+      e.preventDefault();
+      let f = new FormData(e.target);
+      let id = f.get('id');
+      let body = new URLSearchParams();
+      if (f.get('name')) body.append('name', f.get('name'));
+      if (f.get('email')) body.append('email', f.get('email'));
+      await fetch('/users?id=' + encodeURIComponent(id), { method: 'PUT', body });
+      e.target.reset();
+      load();
+    });
+
+    document.getElementById('deleteForm').addEventListener('submit', async (e)=>{
+      e.preventDefault();
+      let f = new FormData(e.target);
+      let id = f.get('id');
+      await fetch('/users?id=' + encodeURIComponent(id), { method: 'DELETE' });
+      e.target.reset();
+      load();
+    });
+
+    load();
+  </script>
+</body>
+</html>
